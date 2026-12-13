@@ -1,6 +1,6 @@
 Name:           xcp-ng-config
 Version:        0
-Release:        2%{?dist}
+Release:        2.1%{?dist}
 
 Summary:        XCP-ng configuration files
 Group:          System Environment/Base
@@ -40,11 +40,22 @@ EOF
 
 # Add xcp-ng repo.  The [repo-id] has to match XAPI updater.py plugin.
 install -d -m 755 %{buildroot}%{_sysconfdir}/yum.repos.d
+%ifarch riscv64
+# riscv64: there is no riscv64 tree on updates.xcp-ng.org. Point at the
+# experimental, unsigned rounds of gounthar/xcpng-riscv64-rpms, whose
+# metadata GitHub Pages serves (gounthar/xcpng-riscv64-stack#376).
+cat > %{buildroot}%{_sysconfdir}/yum.repos.d/xcp-ng.repo <<'EOF'
+# This file will be overwritten on upgrade, do not modify
+[xcp-ng-base]
+name=XCP-ng 9 proto (riscv64, experimental)
+baseurl=https://gounthar.github.io/xcpng-riscv64-rpms/latest/
+%else
 cat > %{buildroot}%{_sysconfdir}/yum.repos.d/xcp-ng.repo <<'EOF'
 # This file will be overwritten on upgrade, do not modify
 [xcp-ng-base]
 name=XCP-ng 9 proto
 baseurl=https://updates.xcp-ng.org/9/9.0/incoming/x86_64_v2/
+%endif
 priority=1
 failovermethod=priority
 skip_if_unavailable=False
@@ -111,6 +122,9 @@ EOF
 /var/log/journal/
 
 %changelog
+* Sun Dec 13 2026 Bruno Verachten <gounthar@gmail.com> - 0-2.1
+- riscv64: point xcp-ng.repo at the gounthar/xcpng-riscv64-rpms rounds
+
 * Fri Nov 27 2026 Yann Dirson <yann.dirson@vates.tech> - 0-2
 - mask stunnel.service
 - mask sshd.socket
