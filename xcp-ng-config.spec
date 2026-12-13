@@ -1,6 +1,6 @@
 Name:           xcp-ng-config
 Version:        0
-Release:        2.1%{?dist}
+Release:        2.2%{?dist}
 
 Summary:        XCP-ng configuration files
 Group:          System Environment/Base
@@ -49,16 +49,18 @@ cat > %{buildroot}%{_sysconfdir}/yum.repos.d/xcp-ng.repo <<'EOF'
 [xcp-ng-base]
 name=XCP-ng 9 proto (riscv64, experimental, unsigned)
 baseurl=https://gounthar.github.io/xcpng-riscv64-rpms/latest/
+# A GitHub Pages outage must not stop dnf from using the Kitten repos.
+skip_if_unavailable=True
 %else
 cat > %{buildroot}%{_sysconfdir}/yum.repos.d/xcp-ng.repo <<'EOF'
 # This file will be overwritten on upgrade, do not modify
 [xcp-ng-base]
 name=XCP-ng 9 proto
 baseurl=https://updates.xcp-ng.org/9/9.0/incoming/x86_64_v2/
+skip_if_unavailable=False
 %endif
 priority=1
 failovermethod=priority
-skip_if_unavailable=False
 # nothing signed yet
 #gpgkey=https://xcp-ng.org/RPM-GPG-KEY-xcpng
 gpgcheck=0
@@ -122,6 +124,9 @@ EOF
 /var/log/journal/
 
 %changelog
+* Sun Dec 13 2026 Bruno Verachten <gounthar@gmail.com> - 0-2.2
+- riscv64: skip_if_unavailable=True for the riscv64 repo
+
 * Sun Dec 13 2026 Bruno Verachten <gounthar@gmail.com> - 0-2.1
 - riscv64: point xcp-ng.repo at the gounthar/xcpng-riscv64-rpms rounds
 
