@@ -47,7 +47,7 @@ install -d -m 755 %{buildroot}%{_sysconfdir}/yum.repos.d
 cat > %{buildroot}%{_sysconfdir}/yum.repos.d/xcp-ng.repo <<'EOF'
 # This file will be overwritten on upgrade, do not modify
 [xcp-ng-base]
-name=XCP-ng 9 proto (riscv64, experimental)
+name=XCP-ng 9 proto (riscv64, experimental, unsigned)
 baseurl=https://gounthar.github.io/xcpng-riscv64-rpms/latest/
 %else
 cat > %{buildroot}%{_sysconfdir}/yum.repos.d/xcp-ng.repo <<'EOF'
