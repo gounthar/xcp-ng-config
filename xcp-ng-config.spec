@@ -1,6 +1,6 @@
 Name:           xcp-ng-config
 Version:        0
-Release:        2.1%{?dist}
+Release:        2.2%{?dist}
 
 Summary:        XCP-ng configuration files
 Group:          System Environment/Base
@@ -42,12 +42,13 @@ EOF
 install -d -m 755 %{buildroot}%{_sysconfdir}/yum.repos.d
 %ifarch riscv64
 # riscv64: there is no riscv64 tree on updates.xcp-ng.org. Point at the
-# experimental, unsigned rounds of gounthar/xcpng-riscv64-rpms, whose
-# metadata GitHub Pages serves (gounthar/xcpng-riscv64-stack#376).
+# experimental rounds of gounthar/xcpng-riscv64-rpms, whose metadata GitHub
+# Pages serves (gounthar/xcpng-riscv64-stack#376). The rounds are signed,
+# RPMs and repomd.xml both, with the key shipped below (#381).
 cat > %{buildroot}%{_sysconfdir}/yum.repos.d/xcp-ng.repo <<'EOF'
 # This file will be overwritten on upgrade, do not modify
 [xcp-ng-base]
-name=XCP-ng 9 proto (riscv64, experimental, unsigned)
+name=XCP-ng 9 proto (riscv64, experimental)
 baseurl=https://gounthar.github.io/xcpng-riscv64-rpms/latest/
 %else
 cat > %{buildroot}%{_sysconfdir}/yum.repos.d/xcp-ng.repo <<'EOF'
@@ -59,9 +60,15 @@ baseurl=https://updates.xcp-ng.org/9/9.0/incoming/x86_64_v2/
 priority=1
 failovermethod=priority
 skip_if_unavailable=False
+%ifarch riscv64
+gpgkey=file:///etc/pki/rpm-gpg/RPM-GPG-KEY-xcpng-riscv64
+gpgcheck=1
+repo_gpgcheck=1
+%else
 # nothing signed yet
 #gpgkey=https://xcp-ng.org/RPM-GPG-KEY-xcpng
 gpgcheck=0
+%endif
 EOF
 
 # Permit ssh root login
@@ -109,6 +116,41 @@ WXkBeeAt8tYCd3Yo8OJfoLsRxKhEUhxD/Oc6WKWSJyLK4hG0wRppeeuk0ORs101w
 =WlOg
 -----END PGP PUBLIC KEY BLOCK-----
 EOF
+%ifarch riscv64
+# Signing key of the riscv64 rounds (gounthar/xcpng-riscv64-stack#381)
+cat > %{buildroot}%{_sysconfdir}/pki/rpm-gpg/RPM-GPG-KEY-xcpng-riscv64 <<'EOF'
+-----BEGIN PGP PUBLIC KEY BLOCK-----
+
+mQINBGsf4iUBEACtw5sPgPM8qJwEOEn+UprAu9UUxplCAZjGYFgyWir2l1zALe7A
+mMO6R8YUSaCufNc7vDFADaZgD1tkkSnWt9EoPAT1lGFIqTF+1dREvw+H/j2arr1+
+UarjKmQ+XYG/wz/LI8P+Izjren/LBsBgpEGzzh/Fb9e0yrwG+wNhcd9pkvYhXwb2
+F0Xd+us1n2UfsRugfdvDDK1SFb6cCNbm2cvScM4r2MmCjDe7b87nyHZuFNHDtBaF
+9Ywa8bv1pM/5ES0mAd/vcdYxbdfjp3sFlBir6rdKC6tYuPWQiwyfmwjirT80caCL
+FrSJ7RkMyELauIrLd1a8okNyTfGt/NEKzAvQ+I757pmCksyZd1MZbg3AgdSxzir4
+RlmbYKD35TwkQSPKUcW0OvOiCaVwB+r9P9yn3Ye3Bo8PxzX6r6+G+vzjntjaxJV1
+7HScnF3+GV7w31lApamMN+eDwl0bmlF7k2m93uUIkPDlp5gXhSDRkGHPIyb1Xi08
+3ZQc2mXWMHhMT4dQuBBmxTyXEd/yAbuoiwzrQWN/nlOUK7idTp+VRTTyBnaSMP9W
+AuYf39VZkFaUNF9WXm3rT8bFJ9t42QKYNRXo/B8KMWF4U2aLWcqsJ1c7/KDFhypJ
+hPMiVMa7TaUuUmglXxpFpIjfXs3TSqtatV4jmx2+q1fzRwxEoyPcIsdnUwARAQAB
+tFVYQ1AtbmcgcmlzY3Y2NCBleHBlcmltZW50YWwgcm91bmRzIChnb3VudGhhci94
+Y3BuZy1yaXNjdjY0LXJwbXMpIDxnb3VudGhhckBnbWFpbC5jb20+iQJUBBMBCgA+
+FiEEeFIBJTgE/vG54dH94BfXAKiImaMFAmsf4iUCGwMFCQPCZwAFCwkIBwIGFQoJ
+CAsCBBYCAwECHgECF4AACgkQ4BfXAKiImaN/bhAAqpNBO3INMs9ZutscqkZu8fkv
++Lb9lVRWtD1Evjs0z/b2eBRuz306UCDpUwX2w2G3GUY4QG8HExOMixUB0RkbiJeL
+8H+PVbIIRO3/ElU5JB2A+h/GnJF2Nffo0/J7qEPQuK5xFKAXX9CaPSri0V/94I4B
+564rTtoPCnTyUPVv+Bk6XgQQ0NrVP5f6tBUOnGCLQHwQne8ZStX2BzE7JYkZRrw5
+vzYXXsb+S93OnKIF5S35Nb6s8G9r6bMlKMVProLzQ0nEFrKY3+EHWld4DOrclAwU
+iwRmTlg2m/cG93BEW18InNXWG9fobygCXLFKIQMp0k9GRrWog+MaYtc09aOEVHvT
+L/y74KHEAYwzRc7m9ul1SLiAxA7gIzsBg3P4bzX3nXuUe70pyVxC+NkkoOGkPHPs
+ajGCPGB+FxrdBL86G9H1CNk2FJYbrxO42T6CTTclU3TwySZKEeCaLemR+H4+DeAc
+iKNMjdhSvp0rsRXlo+z706/ZwmemorLZnViSqgrL6Z8sWGgfuqEMW6uh/K8bqIYT
+e4DP8eAyyG0HxeZ/WAAFT3gIdFxvquqHMpqmLzKPrPiteFZyBRxIbzjGaGovJheo
+l2wC+zQCF1WNTyosQSo89u5zoU5C6tqpGJXptAaOceCzPuF5dlzjUuHvd/GgYPY5
+zzSmlJjOCgitsOuRQFU=
+=MUr2
+-----END PGP PUBLIC KEY BLOCK-----
+EOF
+%endif
 
 %files
 %config(noreplace) %{_sysconfdir}/ssh/sshd_config.d/00-custom.conf
@@ -117,11 +159,18 @@ EOF
 %{_sysconfdir}/systemd/system/sshd.socket
 %{_sysconfdir}/systemd/system/stunnel.service
 %{_sysconfdir}/pki/rpm-gpg/RPM-GPG-KEY-xcpng9
+%ifarch riscv64
+%{_sysconfdir}/pki/rpm-gpg/RPM-GPG-KEY-xcpng-riscv64
+%endif
 %{_sysconfdir}/yum.repos.d/
 %{_prefix}/lib/systemd/
 /var/log/journal/
 
 %changelog
+* Mon Dec 14 2026 Bruno Verachten <gounthar@gmail.com> - 0-2.2
+- riscv64: check signatures on the rounds repo (gpgcheck, repo_gpgcheck)
+  and ship its signing key
+
 * Sun Dec 13 2026 Bruno Verachten <gounthar@gmail.com> - 0-2.1
 - riscv64: point xcp-ng.repo at the gounthar/xcpng-riscv64-rpms rounds
 
