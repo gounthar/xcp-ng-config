@@ -119,14 +119,14 @@ EOF
 %ifarch riscv64
 # repo_gpgcheck makes dnf ask before it trusts the rounds key, and the
 # makecache timer has nobody to answer, so on a fresh host it fails until
-# someone runs dnf with -y (gounthar/xcpng-riscv64-stack#404). -y here only
-# answers that prompt, for the key this package ships; makecache installs
-# nothing. dnf keeps the trusted key in its cache, through clean all.
+# someone runs dnf with -y (gounthar/xcpng-riscv64-stack#404). Answer it
+# for xcp-ng-base only, whose key this package ships, before the unit's
+# own makecache, which keeps prompting (and failing) for any other repo.
+# makecache installs nothing; dnf keeps the trusted key through clean all.
 install -d -m755 %{buildroot}%{_prefix}/lib/systemd/system/dnf-makecache.service.d
 cat > %{buildroot}%{_prefix}/lib/systemd/system/dnf-makecache.service.d/10-xcpng-riscv64-key.conf <<'EOF'
 [Service]
-ExecStart=
-ExecStart=/usr/bin/dnf makecache --timer -y
+ExecStartPre=-/usr/bin/dnf -q -y makecache --repo xcp-ng-base
 EOF
 %endif
 
