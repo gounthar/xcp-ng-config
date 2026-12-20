@@ -1,6 +1,6 @@
 Name:           xcp-ng-config
 Version:        0
-Release:        2.2%{?dist}
+Release:        2.3%{?dist}
 
 Summary:        XCP-ng configuration files
 Group:          System Environment/Base
@@ -117,6 +117,20 @@ WXkBeeAt8tYCd3Yo8OJfoLsRxKhEUhxD/Oc6WKWSJyLK4hG0wRppeeuk0ORs101w
 -----END PGP PUBLIC KEY BLOCK-----
 EOF
 %ifarch riscv64
+# repo_gpgcheck makes dnf ask before it trusts the rounds key, and the
+# makecache timer has nobody to answer, so on a fresh host it fails until
+# someone runs dnf with -y (gounthar/xcpng-riscv64-stack#404). -y here only
+# answers that prompt, for the key this package ships; makecache installs
+# nothing. dnf keeps the trusted key in its cache, through clean all.
+install -d -m755 %{buildroot}%{_prefix}/lib/systemd/system/dnf-makecache.service.d
+cat > %{buildroot}%{_prefix}/lib/systemd/system/dnf-makecache.service.d/10-xcpng-riscv64-key.conf <<'EOF'
+[Service]
+ExecStart=
+ExecStart=/usr/bin/dnf makecache --timer -y
+EOF
+%endif
+
+%ifarch riscv64
 # Signing key of the riscv64 rounds (gounthar/xcpng-riscv64-stack#381)
 cat > %{buildroot}%{_sysconfdir}/pki/rpm-gpg/RPM-GPG-KEY-xcpng-riscv64 <<'EOF'
 -----BEGIN PGP PUBLIC KEY BLOCK-----
@@ -167,6 +181,10 @@ EOF
 /var/log/journal/
 
 %changelog
+* Sun Dec 20 2026 Bruno Verachten <gounthar@gmail.com> - 0-2.3
+- riscv64: let dnf-makecache trust the rounds key without a prompt
+  (gounthar/xcpng-riscv64-stack#404)
+
 * Mon Dec 14 2026 Bruno Verachten <gounthar@gmail.com> - 0-2.2
 - riscv64: check signatures on the rounds repo (gpgcheck, repo_gpgcheck)
   and ship its signing key
